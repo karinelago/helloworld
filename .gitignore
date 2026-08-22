@@ -1,2 +1,6 @@
 __pycache__/
 *.py[cod]
+dados/
+relatorio.html
+*.html
+!exemplo/*.html

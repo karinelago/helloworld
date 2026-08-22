@@ -1,0 +1,18 @@
+{
+  "_comentario": "Suas regras entram na frente das regras padrao. A chave e a categoria; o valor e uma expressao regular (ou uma lista delas) comparada contra a descricao do lancamento em minusculas e sem acento. Passe este arquivo com: python -m financas analisar --regras regras.exemplo.json",
+
+  "moradia": ["dona marta aluguel", "sindico"],
+  "trabalho": ["agencia criativa", "editor video", "designer freela"],
+  "familia": ["mesada joao", "escola infantil"],
+  "saude": ["dra ana psicologa"],
+  "assinaturas": ["clube do livro"],
+  "renda_extra": ["patrocinio", "publi "],
+
+  "_categorias_disponiveis": [
+    "moradia", "mercado", "alimentacao_fora", "transporte", "saude", "educacao",
+    "lazer", "assinaturas", "compras", "cuidado_pessoal", "pets", "familia",
+    "trabalho", "impostos", "tarifas_juros", "seguros", "viagem", "doacoes",
+    "investimento", "transferencia", "pagamento_fatura", "saque",
+    "renda_trabalho", "renda_extra", "renda_passiva", "estorno"
+  ]
+}
