@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horas de Volta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+  :root {
+    --bg: #F3F6F4;
+    --surface: #FFFFFF;
+    --surface-2: #E9EFEC;
+    --line: #D3DDD8;
+    --line-strong: #B7C5BE;
+    --ink: #142120;
+    --ink-2: #4A5A56;
+    --ink-3: #7A8A85;
+    --accent: #0E7C64;
+    --accent-ink: #FFFFFF;
+    --accent-soft: #D6EEE5;
+    --accent-line: #8FCBB7;
+    --warn: #B35B00;
+    --warn-soft: #FBEBD6;
+    --bar: #1C9A7D;
+    --bar-track: #E3EBE7;
+    --shadow: 0 10px 30px rgba(20, 33, 32, 0.08);
+    --focus: #0E7C64;
+    --radius: 10px;
+    --font-display: "Manrope", "Segoe UI", system-ui, sans-serif;
+    --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0F1716;
+      --surface: #172120;
+      --surface-2: #1F2B29;
+      --line: #2B3936;
+      --line-strong: #3C4E4A;
+      --ink: #E7EEEB;
+      --ink-2: #A7B7B2;
+      --ink-3: #74857F;
+      --accent: #38C39E;
+      --accent-ink: #0B1614;
+      --accent-soft: #163A31;
+      --accent-line: #2A6A58;
+      --warn: #F2A85A;
+      --warn-soft: #3A2A14;
+      --bar: #38C39E;
+      --bar-track: #223230;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --focus: #38C39E;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0F1716;
+    --surface: #172120;
+    --surface-2: #1F2B29;
+    --line: #2B3936;
+    --line-strong: #3C4E4A;
+    --ink: #E7EEEB;
+    --ink-2: #A7B7B2;
+    --ink-3: #74857F;
+    --accent: #38C39E;
+    --accent-ink: #0B1614;
+    --accent-soft: #163A31;
+    --accent-line: #2A6A58;
+    --warn: #F2A85A;
+    --warn-soft: #3A2A14;
+    --bar: #38C39E;
+    --bar-track: #223230;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --focus: #38C39E;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  .page { max-width: 1180px; margin: 0 auto; padding: 32px 20px 64px; }
+
+  /* Header */
+  .masthead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-bottom: 28px; }
+  .eyebrow { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .masthead h1 { font-size: clamp(28px, 4vw, 38px); font-weight: 800; line-height: 1.1; }
+  .masthead p { margin: 8px 0 0; max-width: 58ch; color: var(--ink-2); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 8px 14px; font-weight: 500; font-size: 14px; line-height: 1.2; transition: background .15s, border-color .15s; }
+  .btn:hover { background: var(--surface-2); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--ink-2); padding: 6px 8px; }
+  .btn.ghost:hover { background: var(--surface-2); color: var(--ink); }
+  .btn.small { padding: 5px 10px; font-size: 13px; }
+
+  /* Layout */
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: "params summary" "tasks summary"; gap: 20px 28px; align-items: start; }
+  .params { grid-area: params; }
+  .tasks { grid-area: tasks; }
+  .summary { grid-area: summary; position: sticky; top: 20px; }
+  @media (max-width: 880px) {
+    .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "params" "summary" "tasks"; }
+    .summary { position: static; }
+  }
+
+  /* Parameters */
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .params { padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+  .param { display: flex; flex-direction: column; gap: 4px; }
+  .param label { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+  .param .row { display: flex; align-items: center; gap: 10px; }
+  .param input[type="range"] { width: 200px; accent-color: var(--accent); }
+  .param input[type="number"] { width: 68px; }
+  .param .fixed { font-family: var(--font-mono); font-weight: 600; font-size: 18px; }
+  .param .hint { font-size: 13px; color: var(--ink-2); }
+  .derived { margin-left: auto; text-align: right; }
+  .derived .val { font-family: var(--font-mono); font-size: 18px; font-weight: 600; }
+  .derived .lbl { font-size: 12px; color: var(--ink-3); }
+
+  input[type="number"], input[type="text"], select {
+    background: var(--surface); border: 1px solid var(--line-strong); border-radius: 6px; padding: 6px 8px; font-variant-numeric: tabular-nums; min-width: 0;
+  }
+  input[type="number"] { font-family: var(--font-mono); font-size: 14px; text-align: right; }
+  select { padding-right: 6px; }
+
+  /* Task list */
+  .tasks-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 6px 0 12px; }
+  .tasks-head h2 { font-size: 20px; font-weight: 700; }
+  .tasks-head .count { font-size: 13px; color: var(--ink-2); }
+
+  .task-list { display: flex; flex-direction: column; gap: 10px; }
+  .task { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 14px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .15s, opacity .15s; }
+  .task.off { opacity: 0.55; }
+  .task.on { border-color: var(--accent-line); }
+  .task .toggle { grid-row: 1 / span 2; display: flex; align-items: flex-start; padding-top: 3px; }
+  .task .name { font-family: var(--font-display); font-weight: 700; font-size: 15px; line-height: 1.3; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tag { font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); background: var(--surface-2); border-radius: 4px; padding: 2px 6px; }
+  .task .desc { font-size: 13px; color: var(--ink-2); margin: 0; }
+  .task .saved { grid-column: 3; grid-row: 1 / span 2; text-align: right; display: flex; flex-direction: column; justify-content: center; min-width: 96px; }
+  .task .saved .v { font-family: var(--font-mono); font-weight: 600; font-size: 18px; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .task.off .saved .v { color: var(--ink-3); }
+  .task .saved .l { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; }
+  .task .controls { grid-column: 2 / span 2; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .ctl { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+  .ctl input[type="number"] { width: 62px; }
+  .ctl .unit { color: var(--ink-3); }
+  .ctl .arrow { color: var(--ink-3); }
+  .task .remove { margin-left: auto; }
+  @media (max-width: 560px) {
+    .task { grid-template-columns: auto minmax(0, 1fr); }
+    .task .saved { grid-column: 2; grid-row: 3; text-align: left; flex-direction: row; align-items: baseline; gap: 8px; }
+    .task .controls { grid-column: 1 / span 2; }
+  }
+
+  /* Switch */
+  .switch { position: relative; width: 38px; height: 22px; border-radius: 999px; background: var(--line-strong); border: none; padding: 0; transition: background .15s; flex: none; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .switch[aria-checked="true"] { background: var(--accent); }
+  .switch[aria-checked="true"]::after { transform: translateX(16px); }
+
+  /* Add form */
+  .add { margin-top: 14px; padding: 16px; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: transparent; }
+  .add h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+  .add form { display: grid; grid-template-columns: minmax(180px, 2fr) repeat(4, minmax(80px, 1fr)) auto; gap: 8px; align-items: end; }
+  .add .field { display: flex; flex-direction: column; gap: 4px; }
+  .add .field label { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; }
+  .add input[type="text"] { width: 100%; }
+  .add input[type="number"] { width: 100%; }
+  .add select { width: 100%; }
+  @media (max-width: 760px) {
+    .add form { grid-template-columns: 1fr 1fr; }
+    .add .field.wide, .add .submit { grid-column: 1 / -1; }
+  }
+
+  /* Summary */
+  .summary .panel { padding: 20px; box-shadow: var(--shadow); }
+  .summary h2 { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 14px; }
+  .hero-num { display: flex; flex-direction: column; gap: 2px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .hero-num .big { font-family: var(--font-display); font-weight: 800; font-size: 52px; line-height: 1; letter-spacing: -0.03em; color: var(--accent); font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 8px; }
+  .hero-num .big small { font-size: 18px; font-weight: 600; letter-spacing: 0; color: var(--ink-2); }
+  .hero-num .cap { font-size: 13px; color: var(--ink-2); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .stat .v { font-family: var(--font-mono); font-weight: 600; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .stat .l { font-size: 12px; color: var(--ink-3); line-height: 1.3; }
+
+  .meter { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .meter .lbl { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); margin-bottom: 6px; }
+  .meter .lbl b { font-family: var(--font-mono); color: var(--ink); }
+  .meter .track { height: 10px; background: var(--bar-track); border-radius: 999px; overflow: hidden; }
+  .meter .fill { height: 100%; background: var(--bar); border-radius: 999px; transition: width .25s; }
+
+  .breakdown { padding-top: 14px; }
+  .breakdown h3 { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
+  .bars { display: flex; flex-direction: column; gap: 8px; }
+  .bar-row { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 8px; align-items: center; font-size: 12px; }
+  .bar-row .n { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-row .t { height: 6px; background: var(--bar-track); border-radius: 999px; grid-column: 1 / span 2; overflow: hidden; }
+  .bar-row .f { height: 100%; background: var(--bar); border-radius: 999px; transition: width .25s; }
+  .bar-row .h { font-family: var(--font-mono); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .empty { font-size: 13px; color: var(--ink-3); }
+
+  .note { margin-top: 14px; font-size: 12px; color: var(--ink-3); line-height: 1.5; }
+  .note code { font-family: var(--font-mono); font-size: 11px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header class="masthead">
+    <div>
+      <div class="eyebrow">Calculadora de economia com IA</div>
+      <h1>Quantas horas a IA devolve pra você?</h1>
+      <p>Ative as tarefas que você faz hoje, ajuste a frequência e o tempo antes e depois da IA. O total considera uma jornada de 8 horas por dia.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btn-copy" type="button">Copiar resumo</button>
+      <button class="btn ghost" id="btn-reset" type="button">Restaurar padrões</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="panel params" aria-label="Parâmetros">
+      <div class="param">
+        <label for="dias">Dias trabalhados por mês</label>
+        <div class="row">
+          <input type="range" id="dias-range" min="1" max="31" step="1" value="22" aria-label="Dias trabalhados por mês">
+          <input type="number" id="dias" min="1" max="31" step="1" value="22">
+        </div>
+      </div>
+      <div class="param">
+        <label>Jornada diária</label>
+        <div class="row"><span class="fixed">8 h</span><span class="hint">fixa</span></div>
+      </div>
+      <div class="derived">
+        <div class="val" id="jornada-mes">176 h</div>
+        <div class="lbl">de trabalho por mês</div>
+      </div>
+    </section>
+
+    <section class="tasks" aria-label="Tarefas">
+      <div class="tasks-head">
+        <h2>Tarefas do dia a dia</h2>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="task-list" id="task-list"></div>
+
+      <div class="add">
+        <h3>Adicionar outra tarefa</h3>
+        <form id="add-form" autocomplete="off">
+          <div class="field wide">
+            <label for="f-nome">Tarefa</label>
+            <input type="text" id="f-nome" placeholder="Ex.: Responder tickets de suporte" required maxlength="80">
+          </div>
+          <div class="field">
+            <label for="f-freq">Vezes</label>
+            <input type="number" id="f-freq" min="0" step="1" value="1" required>
+          </div>
+          <div class="field">
+            <label for="f-unit">Por</label>
+            <select id="f-unit">
+              <option value="dia">dia</option>
+              <option value="semana" selected>semana</option>
+              <option value="mes">mês</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-antes">Min. sem IA</label>
+            <input type="number" id="f-antes" min="0" step="5" value="60" required>
+          </div>
+          <div class="field">
+            <label for="f-depois">Min. com IA</label>
+            <input type="number" id="f-depois" min="0" step="5" value="20" required>
+          </div>
+          <div class="submit"><button class="btn primary" type="submit">Adicionar</button></div>
+        </form>
+      </div>
+    </section>
+
+    <aside class="summary" aria-label="Resumo">
+      <div class="panel">
+        <h2>Tempo recuperado</h2>
+        <div class="hero-num">
+          <div class="big"><span id="h-mes">0</span><small>horas / mês</small></div>
+          <div class="cap" id="h-mes-cap"></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="v" id="h-ano">0 h</div><div class="l">por ano</div></div>
+          <div class="stat"><div class="v" id="d-ano">0</div><div class="l">dias de trabalho por ano</div></div>
+          <div class="stat"><div class="v" id="h-semana">0 h</div><div class="l">por semana</div></div>
+          <div class="stat"><div class="v" id="h-dia">0 min</div><div class="l">por dia trabalhado</div></div>
+        </div>
+        <div class="meter">
+          <div class="lbl"><span>Da jornada mensal</span><b id="pct">0%</b></div>
+          <div class="track"><div class="fill" id="pct-fill" style="width:0%"></div></div>
+        </div>
+        <div class="breakdown">
+          <h3>Onde o tempo volta</h3>
+          <div class="bars" id="bars"></div>
+        </div>
+      </div>
+      <p class="note">Cálculo: <code>vezes por mês × (minutos sem IA − minutos com IA)</code>. Tarefas por dia usam os dias trabalhados; tarefas por semana usam <code>dias ÷ 5</code> semanas. Ano = 12 meses. Os tempos são estimativas de referência, ajuste para a sua realidade.</p>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'horas-de-volta:v1';
+  const HORAS_DIA = 8;
+
+  const DEFAULT_TASKS = [
+    { id: 'emails', nome: 'Responder e-mails e mensagens', cat: 'Comunicação', desc: 'Respostas automáticas, rascunhos e triagem da caixa de entrada.', freq: 1, unit: 'dia', antes: 45, depois: 15, on: true },
+    { id: 'apresentacoes', nome: 'Criar apresentações', cat: 'Documentos', desc: 'Estrutura, roteiro e slides a partir de um briefing.', freq: 1, unit: 'semana', antes: 180, depois: 60, on: true },
+    { id: 'relatorios', nome: 'Desenvolver relatórios', cat: 'Dados', desc: 'Consolidar números, escrever a análise e formatar.', freq: 1, unit: 'semana', antes: 240, depois: 90, on: true },
+    { id: 'reunioes', nome: 'Preparar reuniões', cat: 'Reuniões', desc: 'Pauta, contexto, histórico e pontos de decisão.', freq: 3, unit: 'semana', antes: 40, depois: 15, on: true },
+    { id: 'monitoramento', nome: 'Monitorar novidades sobre um assunto', cat: 'Pesquisa', desc: 'Acompanhar publicações, notícias e concorrentes na internet.', freq: 1, unit: 'dia', antes: 30, depois: 5, on: true },
+    { id: 'atas', nome: 'Resumir reuniões e escrever atas', cat: 'Reuniões', desc: 'Transcrição, resumo e próximos passos enviados aos participantes.', freq: 3, unit: 'semana', antes: 30, depois: 5, on: false },
+    { id: 'planilhas', nome: 'Analisar dados em planilhas', cat: 'Dados', desc: 'Limpar, cruzar e interpretar bases para responder uma pergunta.', freq: 2, unit: 'semana', antes: 90, depois: 30, on: false },
+    { id: 'documentos', nome: 'Ler e revisar documentos longos', cat: 'Documentos', desc: 'Contratos, políticas e propostas resumidos e revisados.', freq: 2, unit: 'semana', antes: 60, depois: 20, on: false },
+    { id: 'textos', nome: 'Escrever textos e comunicados', cat: 'Comunicação', desc: 'Posts, comunicados internos e descrições de produto.', freq: 2, unit: 'semana', antes: 60, depois: 25, on: false },
+    { id: 'traducao', nome: 'Traduzir e revisar textos', cat: 'Comunicação', desc: 'Versões em outro idioma e revisão gramatical.', freq: 1, unit: 'semana', antes: 30, depois: 5, on: false }
+  ];
+
+  const UNIT_LABEL = { dia: 'por dia', semana: 'por semana', mes: 'por mês' };
+
+  let state = load();
+
+  function clone(tasks) { return tasks.map(t => Object.assign({}, t)); }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.tasks) && typeof parsed.dias === 'number') return parsed;
+      }
+    } catch (e) { /* sem armazenamento: usa padrões */ }
+    return { dias: 22, tasks: clone(DEFAULT_TASKS) };
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignora */ }
+  }
+
+  function num(v, fallback) { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : fallback; }
+
+  function ocorrenciasMes(t) {
+    if (t.unit === 'dia') return t.freq * state.dias;
+    if (t.unit === 'semana') return t.freq * (state.dias / 5);
+    return t.freq;
+  }
+  function minutosMes(t) { return ocorrenciasMes(t) * Math.max(0, t.antes - t.depois); }
+
+  function fmt(n, dec) {
+    return n.toLocaleString('pt-BR', { minimumFractionDigits: dec === undefined ? 0 : dec, maximumFractionDigits: dec === undefined ? 1 : dec });
+  }
+  function fmtHoras(h) {
+    if (h < 1) return fmt(Math.round(h * 60)) + ' min';
+    return fmt(h, h >= 100 ? 0 : 1) + ' h';
+  }
+
+  const $ = id => document.getElementById(id);
+  const listEl = $('task-list');
+
+  function renderTasks() {
+    listEl.innerHTML = '';
+    state.tasks.forEach(t => {
+      const el = document.createElement('article');
+      el.className = 'task ' + (t.on ? 'on' : 'off');
+      el.dataset.id = t.id;
+      const h = minutosMes(t) / 60;
+      el.innerHTML = `
+        <div class="toggle"><button class="switch" type="button" role="switch" aria-checked="${t.on}" aria-label="Incluir ${escapeHtml(t.nome)}"></button></div>
+        <div>
+          <div class="name">${escapeHtml(t.nome)} <span class="tag">${escapeHtml(t.cat)}</span></div>
+          ${t.desc ? `<p class="desc">${escapeHtml(t.desc)}</p>` : ''}
+        </div>
+        <div class="saved"><span class="v">${fmtHoras(h)}</span><span class="l">por mês</span></div>
+        <div class="controls">
+          <label class="ctl">Frequência
+            <input type="number" data-f="freq" min="0" step="1" value="${t.freq}">
+            <select data-f="unit">
+              <option value="dia" ${t.unit === 'dia' ? 'selected' : ''}>por dia</option>
+              <option value="semana" ${t.unit === 'semana' ? 'selected' : ''}>por semana</option>
+              <option value="mes" ${t.unit === 'mes' ? 'selected' : ''}>por mês</option>
+            </select>
+          </label>
+          <label class="ctl">Sem IA <input type="number" data-f="antes" min="0" step="5" value="${t.antes}"><span class="unit">min</span></label>
+          <span class="ctl arrow" aria-hidden="true">→</span>
+          <label class="ctl">Com IA <input type="number" data-f="depois" min="0" step="5" value="${t.depois}"><span class="unit">min</span></label>
+          ${t.custom ? '<button class="btn ghost small remove" type="button">Remover</button>' : ''}
+        </div>`;
+      listEl.appendChild(el);
+    });
+  }
+
+  function updateTaskRow(t) {
+    const el = listEl.querySelector(`[data-id="${t.id}"]`);
+    if (!el) return;
+    el.className = 'task ' + (t.on ? 'on' : 'off');
+    el.querySelector('.switch').setAttribute('aria-checked', String(t.on));
+    el.querySelector('.saved .v').textContent = fmtHoras(minutosMes(t) / 60);
+  }
+
+  function renderSummary() {
+    const ativos = state.tasks.filter(t => t.on);
+    const minMes = ativos.reduce((s, t) => s + minutosMes(t), 0);
+    const hMes = minMes / 60;
+    const hAno = hMes * 12;
+    const jornadaMes = state.dias * HORAS_DIA;
+    const pct = jornadaMes > 0 ? hMes / jornadaMes : 0;
+    const hSemana = state.dias > 0 ? hMes / (state.dias / 5) : 0;
+    const hDia = state.dias > 0 ? hMes / state.dias : 0;
+
+    $('jornada-mes').textContent = fmt(jornadaMes) + ' h';
+    $('h-mes').textContent = fmt(hMes, hMes >= 100 ? 0 : 1);
+    $('h-mes-cap').textContent = ativos.length
+      ? `com ${ativos.length} ${ativos.length === 1 ? 'tarefa apoiada' : 'tarefas apoiadas'} por IA`
+      : 'ative pelo menos uma tarefa';
+    $('h-ano').textContent = fmt(hAno, 0) + ' h';
+    $('d-ano').textContent = fmt(hAno / HORAS_DIA, 1);
+    $('h-semana').textContent = fmtHoras(hSemana);
+    $('h-dia').textContent = fmtHoras(hDia);
+    $('pct').textContent = fmt(pct * 100, 1) + '%';
+    $('pct-fill').style.width = Math.min(100, pct * 100) + '%';
+    $('count').textContent = `${ativos.length} de ${state.tasks.length} ativas`;
+
+    const bars = $('bars');
+    bars.innerHTML = '';
+    if (!ativos.length) { bars.innerHTML = '<p class="empty">Nenhuma tarefa ativa.</p>'; return; }
+    const sorted = ativos.map(t => ({ t, h: minutosMes(t) / 60 })).sort((a, b) => b.h - a.h);
+    const max = sorted[0].h || 1;
+    sorted.forEach(({ t, h }) => {
+      const row = document.createElement('div');
+      row.className = 'bar-row';
+      row.innerHTML = `<span class="n" title="${escapeHtml(t.nome)}">${escapeHtml(t.nome)}</span><span class="h">${fmtHoras(h)}</span><div class="t"><div class="f" style="width:${(h / max) * 100}%"></div></div>`;
+      bars.appendChild(row);
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function findTask(el) {
+    const row = el.closest('.task');
+    return row ? state.tasks.find(t => t.id === row.dataset.id) : null;
+  }
+
+  // Eventos da lista
+  listEl.addEventListener('click', e => {
+    const sw = e.target.closest('.switch');
+    if (sw) {
+      const t = findTask(sw); if (!t) return;
+      t.on = !t.on; updateTaskRow(t); renderSummary(); save(); return;
+    }
+    const rm = e.target.closest('.remove');
+    if (rm) {
+      const t = findTask(rm); if (!t) return;
+      state.tasks = state.tasks.filter(x => x.id !== t.id);
+      renderTasks(); renderSummary(); save(); toast('Tarefa removida');
+    }
+  });
+  listEl.addEventListener('input', e => {
+    const f = e.target.dataset.f; if (!f) return;
+    const t = findTask(e.target); if (!t) return;
+    if (f === 'unit') t.unit = e.target.value;
+    else t[f] = num(e.target.value, t[f]);
+    updateTaskRow(t); renderSummary(); save();
+  });
+
+  // Dias trabalhados
+  function setDias(v) {
+    const d = Math.min(31, Math.max(1, Math.round(num(v, state.dias))));
+    state.dias = d;
+    $('dias').value = d; $('dias-range').value = d;
+    state.tasks.forEach(updateTaskRow);
+    renderSummary(); save();
+  }
+  $('dias').addEventListener('input', e => { if (e.target.value !== '') setDias(e.target.value); });
+  $('dias').addEventListener('change', e => setDias(e.target.value));
+  $('dias-range').addEventListener('input', e => setDias(e.target.value));
+
+  // Adicionar tarefa
+  $('add-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const nome = $('f-nome').value.trim();
+    if (!nome) return;
+    state.tasks.push({
+      id: 'c' + Date.now().toString(36),
+      nome, cat: 'Personalizada', desc: '',
+      freq: num($('f-freq').value, 1), unit: $('f-unit').value,
+      antes: num($('f-antes').value, 60), depois: num($('f-depois').value, 20),
+      on: true, custom: true
+    });
+    e.target.reset();
+    $('f-freq').value = 1; $('f-unit').value = 'semana'; $('f-antes').value = 60; $('f-depois').value = 20;
+    renderTasks(); renderSummary(); save(); toast('Tarefa adicionada');
+    listEl.lastElementChild.scrollIntoView({ block: 'nearest' });
+  });
+
+  // Restaurar
+  $('btn-reset').addEventListener('click', () => {
+    state = { dias: 22, tasks: clone(DEFAULT_TASKS) };
+    $('dias').value = 22; $('dias-range').value = 22;
+    renderTasks(); renderSummary(); save(); toast('Padrões restaurados');
+  });
+
+  // Copiar resumo
+  $('btn-copy').addEventListener('click', async () => {
+    const ativos = state.tasks.filter(t => t.on);
+    const hMes = ativos.reduce((s, t) => s + minutosMes(t), 0) / 60;
+    const linhas = [
+      `Horas de Volta · ${state.dias} dias trabalhados/mês, jornada de ${HORAS_DIA} h`,
+      `Economia com IA: ${fmt(hMes, 1)} h/mês · ${fmt(hMes * 12, 0)} h/ano · ${fmt(hMes * 12 / HORAS_DIA, 1)} dias de trabalho/ano`,
+      ''
+    ];
+    ativos.map(t => ({ t, h: minutosMes(t) / 60 })).sort((a, b) => b.h - a.h)
+      .forEach(({ t, h }) => linhas.push(`- ${t.nome}: ${fmtHoras(h)}/mês (${t.freq}× ${UNIT_LABEL[t.unit]}, ${t.antes} → ${t.depois} min)`));
+    try { await navigator.clipboard.writeText(linhas.join('\n')); toast('Resumo copiado'); }
+    catch (e) { toast('Não foi possível copiar'); }
+  });
+
+  let toastTimer;
+  function toast(msg) {
+    const el = $('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  // Estado inicial
+  $('dias').value = state.dias; $('dias-range').value = state.dias;
+  renderTasks(); renderSummary();
+})();
+</script>
+</body>
+</html>
